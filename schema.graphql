@@ -1,16 +1,3 @@
-enum ActionType {
-  DEPOSIT
-  WITHDRAW
-  TRANSFER
-  ADD_COLLATERAL
-  REPAY
-  REMOVE_COLLATERAL
-  BORROW
-  CREATE_ORDER
-  CANCEL_ORDER
-  LIQUIDATE
-}
-
 type BorrowOrderCancelled {
   id: ID!
   borrower: String!
@@ -96,11 +83,10 @@ type Paused {
   transactionHash: String!
 }
 
-# to-do
 type PoolCreated {
   id: ID!
-  Orderbook_id: String!
-  PoolAddress: String!
+  orderbookID: String!
+  poolAddress: String!
   params_loanToken: String!
   params_collateralToken: String!
   params_oracle: String!
@@ -111,7 +97,6 @@ type PoolCreated {
   transactionHash: String!
 }
 
-# to-do
 type PoolManagerSet {
   id: ID!
   manager: String!
@@ -129,10 +114,9 @@ type Unpaused {
   transactionHash: String!
 }
 
-# to-do
 type AccrueInterest {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   prevBorrowRate: BigInt!
   interest: BigInt!
   feeShares: BigInt!
@@ -151,10 +135,9 @@ type Approval {
   transactionHash: String!
 }
 
-# to-do
 type Borrow {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   onBehalf: String!
   receiver: String!
@@ -165,10 +148,9 @@ type Borrow {
   transactionHash: String!
 }
 
-# to-do
 type Deposit {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   assets: BigInt!
   shares: BigInt!
@@ -178,7 +160,6 @@ type Deposit {
   isVault: Boolean
 }
 
-# to-do
 type Deposit1 {
   id: ID!
   sender: String!
@@ -202,7 +183,7 @@ type FlashLoan {
 
 type Liquidate {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   borrower: String!
   repaidAssets: BigInt!
@@ -215,10 +196,9 @@ type Liquidate {
   transactionHash: String!
 }
 
-# to-do
 type Repay {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   onBehalf: String!
   assets: BigInt!
@@ -228,7 +208,6 @@ type Repay {
   transactionHash: String!
 }
 
-# to-do
 type SetAuthorization {
   id: ID!
   caller: String!
@@ -240,10 +219,9 @@ type SetAuthorization {
   transactionHash: String!
 }
 
-# to-do
 type SupplyCollateral {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   onBehalf: String!
   assets: BigInt!
@@ -262,10 +240,9 @@ type Transfer {
   transactionHash: String!
 }
 
-# to-do
 type Withdraw {
   id: ID!
-  poolId: String!
+  poolID: String!
   caller: String!
   receiver: String!
   assets: BigInt!
@@ -276,7 +253,6 @@ type Withdraw {
   isVault: Boolean
 }
 
-# to-do
 type Withdraw1 {
   id: ID!
   sender: String!
@@ -289,10 +265,9 @@ type Withdraw1 {
   transactionHash: String!
 }
 
-# to-do
 type WithdrawCollateral {
   id: ID!
-  Pool_id: String!
+  poolID: String!
   caller: String!
   onBehalf: String!
   receiver: String!
@@ -302,42 +277,109 @@ type WithdrawCollateral {
   transactionHash: String!
 }
 
-# to-do
+enum ActionType {
+  DEPOSIT
+  WITHDRAW
+  TRANSFER
+  ADD_COLLATERAL
+  REPAY
+  REMOVE_COLLATERAL
+  BORROW
+  CREATE_ORDER
+  CANCEL_ORDER
+  LIQUIDATE
+}
+
+type PoolAction {
+  id: ID!
+  poolAddress: String!
+  pool: PoolDataEntity!
+  caller: String!
+  user: UserDataEntity!
+  receiver: String!
+  assets: BigInt!
+  shares: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  actionType: ActionType!
+  token: Token!
+  isVault: Boolean
+  orderbookID: OrderbookCreated
+}
+
+type UserAction {
+  id: ID!
+  poolAddress: String
+  vaultAddress: String
+  pool: PoolDataEntity
+  vault: VaultDataEntity
+  caller: String!
+  user: UserDataEntity!
+  receiver: String!
+  assets: BigInt!
+  shares: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+  actionType: ActionType!
+  token: Token!
+  isVault: Boolean
+}
+
+type OrderbookCreated {
+  id: ID!
+  loanToken: String!
+  collateralToken: String!
+  orderbook: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+type ValueUpdate {
+  id: ID!
+  value: BigInt!
+
+  updatedAt: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
 type Token {
   id: ID!
   name: String!
   symbol: String!
   decimals: BigInt!
-  rate: BigDecimal!
-  dataFeedId: String
+  rate: Float!
   updatedAt: BigInt!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: String!
   address: String!
+  tokenDayData: [TokenDayData!]! @derivedFrom(field: "token")
+  tokenHourData: [TokenHourData!]! @derivedFrom(field: "token")
 }
 
-# to-do
 type TokenHourData {
   id: ID!
-  token_id: String!
-  rate: BigDecimal!
+  token: Token!
+  rate: Float!
   updatedAt: BigInt!
-  prevHourData_id: String
+  prevHourData: TokenHourData
   hourId: BigInt!
 }
 
-# to-do
 type TokenDayData {
   id: ID!
-  token_id: String!
-  rate: BigDecimal!
+  token: Token!
+  rate: Float!
   updatedAt: BigInt!
-  prevDayData_id: String
+  prevDayData: TokenDayData
   dayId: BigInt!
 }
 
-# to-do
 type PoolEventArgs {
   id: ID!
   account: String!
@@ -353,7 +395,6 @@ type PoolEventArgs {
   removecollateral: BigInt!
 }
 
-# to-do
 type PoolDataEntity {
   id: ID!
   totalSupplyAssets: BigInt!
@@ -363,25 +404,26 @@ type PoolDataEntity {
   timestamp: BigInt!
   lastUpdate: BigInt!
   fee: BigInt!
-  utilization: BigDecimal!
+  utilization: Float!
   ir: BigInt!
   depositApy: BigInt!
   ltv: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
-  convertBorrowAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
+  convertBorrowAssetsMultiplier: Float!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalBorrowVolume: BigInt!
   totalRepayVolume: BigInt!
-  loanToken_id: String!
-  collateralToken_id: String!
-  orderbook_id: String
+  poolDayData: [PoolDataDayEntity!]! @derivedFrom(field: "pool")
+  poolHourData: [PoolDataHourEntity!]! @derivedFrom(field: "pool")
+  loanToken: Token!
+  collateralToken: Token!
+  orderbook: OrderbookCreated
   oracle: String!
   isWhitelisted: Boolean
-  poolFactory_id: String!
+  poolFactory: PoolFactory!
 }
 
-# to-do
 type PoolDataHourEntity {
   id: ID!
   totalSupplyAssets: BigInt!
@@ -390,27 +432,26 @@ type PoolDataHourEntity {
   totalBorrowShares: BigInt!
   lastUpdate: BigInt!
   fee: BigInt!
-  utilization: BigDecimal!
+  utilization: Float!
   ir: BigInt!
   depositApy: BigInt!
   ltv: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
-  convertBorrowAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
+  convertBorrowAssetsMultiplier: Float!
   timestamp: BigInt!
   lastupdate: BigInt!
   poolAddress: String!
-  prevHourData_id: String
+  prevHourData: PoolDataHourEntity
   hourId: BigInt!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalBorrowVolume: BigInt!
   totalRepayVolume: BigInt!
-  pool_id: String!
-  collateralTokenHourData_id: String
-  loanTokenHourData_id: String
+  pool: PoolDataEntity
+  collateralTokenHourData: TokenHourData
+  loanTokenHourData: TokenHourData
 }
 
-# to-do
 type PoolDataDayEntity {
   id: ID!
   totalSupplyAssets: BigInt!
@@ -419,27 +460,26 @@ type PoolDataDayEntity {
   totalBorrowShares: BigInt!
   lastUpdate: BigInt!
   fee: BigInt!
-  utilization: BigDecimal!
+  utilization: Float!
   ir: BigInt!
   depositApy: BigInt!
   ltv: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
-  convertBorrowAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
+  convertBorrowAssetsMultiplier: Float!
   timestamp: BigInt!
   lastupdate: BigInt!
   poolAddress: String!
-  prevDayData_id: String
+  prevDayData: PoolDataDayEntity
   dayId: BigInt!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalBorrowVolume: BigInt!
   totalRepayVolume: BigInt!
-  pool_id: String!
-  collateralTokenDayData_id: String
-  loanTokenDayData_id: String
+  pool: PoolDataEntity
+  collateralTokenDayData: TokenDayData
+  loanTokenDayData: TokenDayData
 }
 
-# to-do
 type UserDataEntity {
   id: ID!
   timestamp: BigInt!
@@ -450,9 +490,12 @@ type UserDataEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
+  pools: [UserDataPoolEntity!]! @derivedFrom(field: "user")
+  vaults: [UserDataVaultEntity!]! @derivedFrom(field: "user")
+  userHourData: [UserDataHourEntity!]! @derivedFrom(field: "user")
+  userDayData: [UserDataDayEntity!]! @derivedFrom(field: "user")
 }
 
-# to-do
 type UserDataHourEntity {
   id: ID!
   timestamp: BigInt!
@@ -463,12 +506,11 @@ type UserDataHourEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   hourId: BigInt!
-  prev_id: String
+  prev: UserDataHourEntity
 }
 
-# to-do
 type UserDataDayEntity {
   id: ID!
   timestamp: BigInt!
@@ -479,12 +521,11 @@ type UserDataDayEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   dayId: BigInt!
-  prev_id: String
+  prev: UserDataDayEntity
 }
 
-# to-do
 type UserDataPoolEntity {
   id: ID!
   timestamp: BigInt!
@@ -495,16 +536,18 @@ type UserDataPoolEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
-  depositedAssets: BigDecimal!
+  depositedAssets: Float!
   depositedShares: BigInt!
-  borrowedAssets: BigDecimal!
+  borrowedAssets: Float!
   borrowedShares: BigInt!
-  collateralAssets: BigDecimal!
-  user_id: String!
-  pool_id: String!
+  collateralAssets: Float!
+  user: UserDataEntity
+  pool: PoolDataEntity
+  userPoolDayData: [UserDataPoolDayEntity!]! @derivedFrom(field: "userDataPool")
+  userPoolHourData: [UserDataPoolHourEntity!]!
+    @derivedFrom(field: "userDataPool")
 }
 
-# to-do
 type UserDataPoolHourEntity {
   id: ID!
   timestamp: BigInt!
@@ -515,18 +558,17 @@ type UserDataPoolHourEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   hourId: BigInt!
-  prev_id: String
-  depositedAssets: BigDecimal!
+  prev: UserDataPoolHourEntity
+  depositedAssets: Float!
   depositedShares: BigInt!
-  borrowedAssets: BigDecimal!
+  borrowedAssets: Float!
   borrowedShares: BigInt!
-  userDataPool_id: String!
-  collateralAssets: BigDecimal!
+  userDataPool: UserDataPoolEntity
+  collateralAssets: Float!
 }
 
-# to-do
 type UserDataPoolDayEntity {
   id: ID!
   timestamp: BigInt!
@@ -537,90 +579,89 @@ type UserDataPoolDayEntity {
   totalRepayVolume: BigInt!
   totalSupplyCollateralVolume: BigInt!
   totalWithdrawCollateralVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   dayId: BigInt!
-  prev_id: String
-  depositedAssets: BigDecimal!
+  prev: UserDataPoolDayEntity
+  depositedAssets: Float!
   depositedShares: BigInt!
-  borrowedAssets: BigDecimal!
-  collateralAssets: BigDecimal!
+  borrowedAssets: Float!
+  collateralAssets: Float!
   borrowedShares: BigInt!
-  userDataPool_id: String!
+  userDataPool: UserDataPoolEntity
 }
 
-# to-do
 type PoolFactory {
   id: ID!
   timestamp: BigInt!
   lastUpdate: BigInt!
   totalPools: BigInt!
   totalWhitelistedPools: BigInt!
+  pools: [PoolDataEntity!]! @derivedFrom(field: "poolFactory")
 }
 
-# to-do
 type VaultFactory {
   id: ID!
   timestamp: BigInt!
   lastUpdate: BigInt!
   totalVaults: BigInt!
+  vaults: [VaultDataEntity!]! @derivedFrom(field: "vaultFactory")
 }
 
 type VaultDataEntity {
   id: ID!
-  name: String
-  symbol: String
-  decimals: BigInt!
   manager: String!
   timestamp: BigInt!
   lastUpdate: BigInt!
   fee: BigInt!
   depositApy: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalAssets: BigInt!
   totalShares: BigInt!
-  token_id: String!
-  vaultFactory_id: String!
+  token: Token!
+  vaultFactory: VaultFactory!
+  vaultDayData: [VaultDataDayEntity!]! @derivedFrom(field: "vault")
+  vaultHourData: [VaultDataHourEntity!]! @derivedFrom(field: "vault")
+  name: String
+  symbol: String
+  decimals: BigInt!
 }
 
-# to-do
 type VaultDataDayEntity {
   id: ID!
   dayId: BigInt!
   timestamp: BigInt!
   depositApy: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalAssets: BigInt!
   totalShares: BigInt!
-  token_id: String!
-  vault_id: String!
-  prevDayData_id: String
+  token: Token!
+  vault: VaultDataEntity!
+  prevDayData: VaultDataDayEntity
   updatedAt: BigInt!
-  tokenDayData_id: String
+  tokenDayData: TokenDayData
 }
 
-# to-do
 type VaultDataHourEntity {
   id: ID!
   hourId: BigInt!
   timestamp: BigInt!
   depositApy: BigInt!
-  convertToAssetsMultiplier: BigDecimal!
+  convertToAssetsMultiplier: Float!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
   totalAssets: BigInt!
   totalShares: BigInt!
-  token_id: String!
-  vault_id: String!
-  prevHourData_id: String
+  token: Token!
+  vault: VaultDataEntity!
+  prevHourData: VaultDataHourEntity
   updatedAt: BigInt!
-  tokenHourData_id: String
+  tokenHourData: TokenHourData
 }
 
-# to-do
 type UserDataVaultEntity {
   id: ID!
   timestamp: BigInt!
@@ -628,96 +669,38 @@ type UserDataVaultEntity {
   totalWithdrawalsVolume: BigInt!
   depositedAssets: BigInt!
   depositedShares: BigInt!
-  user_id: String!
-  vault_id: String!
+  user: UserDataEntity
+  vault: VaultDataEntity
+  userVaultDayData: [UserDataVaultDayEntity!]!
+    @derivedFrom(field: "userDataVault")
+  userVaultHourData: [UserDataVaultHourEntity!]!
+    @derivedFrom(field: "userDataVault")
 }
 
-# to-do
 type UserDataVaultDayEntity {
   id: ID!
   timestamp: BigInt!
   lastUpdate: BigInt!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   dayId: BigInt!
-  prev_id: String
+  prev: UserDataVaultDayEntity
   depositedAssets: BigInt!
   depositedShares: BigInt!
-  userDataVault_id: String!
+  userDataVault: UserDataVaultEntity
 }
 
-# to-do
 type UserDataVaultHourEntity {
   id: ID!
   timestamp: BigInt!
   lastUpdate: BigInt!
   totalDepositsVolume: BigInt!
   totalWithdrawalsVolume: BigInt!
-  user_id: String!
+  user: UserDataEntity
   hourId: BigInt!
-  prev_id: String
+  prev: UserDataVaultHourEntity
   depositedAssets: BigInt!
   depositedShares: BigInt!
-  userDataVault_id: String!
+  userDataVault: UserDataVaultEntity
 }
-
-# to-do
-type PoolAction {
-  id: ID!
-  poolAddress: String!
-  pool_id: String!
-  caller: String!
-  user_id: String!
-  receiver: String!
-  assets: BigInt!
-  shares: BigInt!
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: String!
-  actionType: ActionType!
-  token_id: String
-  isVault: Boolean
-}
-
-# to-do
-type UserAction {
-  id: ID!
-  poolAddress: String
-  vaultAddress: String
-  pool_id: String
-  vault_id: String
-  caller: String!
-  user_id: String!
-  receiver: String!
-  assets: BigInt!
-  shares: BigInt!
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: String!
-  actionType: ActionType!
-  token_id: String
-  isVault: Boolean
-}
-
-type OrderbookCreated {
-  id: ID!
-  loanToken: String!
-  collateralToken: String!
-  orderbook: String!
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: String!
-}
-
-# to-do
-type ValueUpdate {
-  id: ID!
-  value: BigInt!
-  dataFeedId: String!
-  updatedAt: BigInt!
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: String!
-}
-

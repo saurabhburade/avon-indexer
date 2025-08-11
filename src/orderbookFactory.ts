@@ -1,11 +1,7 @@
 /*
  * OrderbookFactory contract event handlers
  */
-import {
-  OrderbookFactory,
-  OrderbookCreated,
-  Token,
-} from "generated";
+import { OrderbookFactory, OrderbookCreated, Token } from "generated";
 import { getTokenMetadata } from "./utils/contractHelpers";
 import { ZERO_BD, MULTICALL_ERC20 } from "./utils/constants";
 
@@ -23,7 +19,9 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
       orderbookAddress === "0x3935d184298cc7c765417c46f7d211202f7141a1" ||
       orderbookAddress === "0x8536cf9fec2a040a2f6f96155e4e4a772576c2c9"
     ) {
-      context.log.info(`Skip datasource from wrong param ob ${orderbookAddress}`);
+      context.log.info(
+        `Skip datasource from wrong param ob ${orderbookAddress}`
+      );
       return;
     }
 
@@ -46,8 +44,10 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
     let loanToken = await context.Token.get(event.params.loanToken);
     if (!loanToken) {
       try {
-        const loanTokenMetadata = await getTokenMetadata(event.params.loanToken);
-        
+        const loanTokenMetadata = await getTokenMetadata(
+          event.params.loanToken
+        );
+
         context.log.info(
           `ORDERBOOK CREATED :: FOR LOAN TOKEN ADDRESS:${event.params.loanToken} NAME:${loanTokenMetadata.name} SYMBOL:${loanTokenMetadata.symbol} DECIMALS:${loanTokenMetadata.decimals}`
         );
@@ -58,7 +58,6 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
           symbol: loanTokenMetadata.symbol,
           decimals: BigInt(loanTokenMetadata.decimals),
           rate: ZERO_BD as any,
-          dataFeedId: event.params.loanToken,
           updatedAt: BigInt(event.block.timestamp),
           blockNumber: BigInt(event.block.number),
           blockTimestamp: BigInt(event.block.timestamp),
@@ -67,7 +66,9 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
         };
         context.Token.set(newLoanToken);
       } catch (error) {
-        context.log.error(`Error fetching loan token metadata for ${event.params.loanToken}: ${error}`);
+        context.log.error(
+          `Error fetching loan token metadata for ${event.params.loanToken}: ${error}`
+        );
       }
     }
 
@@ -75,8 +76,10 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
     let collateralToken = await context.Token.get(event.params.collateralToken);
     if (!collateralToken) {
       try {
-        const collateralTokenMetadata = await getTokenMetadata(event.params.collateralToken);
-        
+        const collateralTokenMetadata = await getTokenMetadata(
+          event.params.collateralToken
+        );
+
         context.log.info(
           `ORDERBOOK CREATED :: FOR COLLATERAL TOKEN ADDRESS:${event.params.collateralToken} NAME:${collateralTokenMetadata.name} SYMBOL:${collateralTokenMetadata.symbol} DECIMALS:${collateralTokenMetadata.decimals}`
         );
@@ -87,7 +90,6 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
           symbol: collateralTokenMetadata.symbol,
           decimals: BigInt(collateralTokenMetadata.decimals),
           rate: ZERO_BD as any,
-          dataFeedId: event.params.collateralToken,
           updatedAt: BigInt(event.block.timestamp),
           blockNumber: BigInt(event.block.number),
           blockTimestamp: BigInt(event.block.timestamp),
@@ -96,12 +98,13 @@ OrderbookFactory.OrderbookCreated.handler(async ({ event, context }) => {
         };
         context.Token.set(newCollateralToken);
       } catch (error) {
-        context.log.error(`Error fetching collateral token metadata for ${event.params.collateralToken}: ${error}`);
+        context.log.error(
+          `Error fetching collateral token metadata for ${event.params.collateralToken}: ${error}`
+        );
       }
     }
-
   } catch (error) {
     context.log.error(`Error in OrderbookCreated handler: ${error}`);
     // Don't throw - let the indexer continue
   }
-}); 
+});

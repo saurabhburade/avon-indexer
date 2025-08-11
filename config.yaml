@@ -19,6 +19,9 @@ networks:
     handler: src/poolFactory.ts
     events:
     - event: PoolCreated(address indexed pool, address indexed loanToken, address indexed collateralToken)
+      field_selection:
+        transaction_fields:
+          - hash
   - name: VaultFactory
     address:
     - 0x595c417199933898d6e83968F96F5FA5faa36C1f
@@ -64,6 +67,9 @@ networks:
         transaction_fields:
           - hash
     - event: PoolWhitelisted(address indexed pool)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Unpaused(address account)
       field_selection:
         transaction_fields:
@@ -72,13 +78,25 @@ networks:
     handler: src/pool.ts
     events:
     - event: AccrueInterest(address indexed poolAddress, uint256 prevBorrowRate, uint256 interest, uint256 feeShares)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Approval(address indexed owner, address indexed spender, uint256 value)
       field_selection:
         transaction_fields:
           - hash
     - event: Borrow(address indexed poolAddress, address caller, address indexed onBehalf, address indexed receiver, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Deposit(address indexed sender, address indexed owner, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: DepositCollateral(address indexed poolAddress, address indexed caller, address indexed onBehalf, uint256 assets)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: FlashLoan(address indexed caller, address indexed token, uint256 assets)
       field_selection:
         transaction_fields:
@@ -88,14 +106,22 @@ networks:
         transaction_fields:
           - hash
     - event: Repay(address indexed poolAddress, address indexed caller, address indexed onBehalf, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Transfer(address indexed from, address indexed to, uint256 value)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Withdraw(address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares)
-    - event: Withdraw(address indexed poolAddress, address caller, address indexed receiver, uint256 assets, uint256 shares)
       name: WithdrawPool
       field_selection:
         transaction_fields:
           - hash
     - event: WithdrawCollateral(address indexed poolAddress, address caller, address indexed onBehalf, address indexed receiver, uint256 assets)
+      field_selection:
+        transaction_fields:
+          - hash
   - name: Vault
     handler: src/vault.ts
     events:
@@ -116,5 +142,11 @@ networks:
         transaction_fields:
           - hash
     - event: Deposit(address indexed sender, address indexed owner, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
     - event: Withdraw(address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares)
+      field_selection:
+        transaction_fields:
+          - hash
 unordered_multichain_mode: true

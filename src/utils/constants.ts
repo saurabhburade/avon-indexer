@@ -1,8 +1,11 @@
+import { BigDecimal } from "generated";
+
 export const ZERO_BI = BigInt(0);
 export const ONE_BI = BigInt(1);
 export const TWO_BI = BigInt(2);
-export const ZERO_BD = 0;
 export const ONE_BD = 1;
+export const ZERO_BD = BigDecimal(0);
+export const ZERO_BN = BigDecimal(0);
 export const BI_18 = BigInt(18);
 export const SECONDS_PER_DAY = BigInt(86400);
 export const SECONDS_PER_HOUR = BigInt(3600);

@@ -1,11 +1,7 @@
 /*
  * VaultFactory contract event handlers
  */
-import {
-  VaultFactory,
-  VaultDataEntity,
-  Token,
-} from "generated";
+import { VaultFactory, VaultDataEntity, Token } from "generated";
 import { getTokenMetadata } from "./utils/contractHelpers";
 import { ONE_BI, ZERO_BI, ZERO_BD, ONE_BD } from "./utils/constants";
 
@@ -41,7 +37,7 @@ VaultFactory.VaultCreated.handler(async ({ event, context }) => {
       getTokenMetadata(event.params.vault), // Vault is also an ERC20 token
       getTokenMetadata(event.params.token), // Token is an ERC20 token
     ]);
-    
+
     // Create VaultDataEntity
     const vault: VaultDataEntity = {
       id: event.params.vault,
@@ -64,7 +60,7 @@ VaultFactory.VaultCreated.handler(async ({ event, context }) => {
 
     // Get or create Token entity - only fetch token metadata if token doesn't exist
     let token = await context.Token.get(event.params.token);
-    
+
     if (!token) {
       // Only fetch token metadata when token doesn't exist (optimization)
       token = {
@@ -73,7 +69,6 @@ VaultFactory.VaultCreated.handler(async ({ event, context }) => {
         symbol: tokenMetadata.symbol,
         decimals: BigInt(tokenMetadata.decimals),
         rate: ZERO_BD as any,
-        dataFeedId: event.params.token,
         updatedAt: BigInt(event.block.timestamp),
         blockNumber: BigInt(event.block.number),
         blockTimestamp: BigInt(event.block.timestamp),
@@ -95,9 +90,8 @@ VaultFactory.VaultCreated.handler(async ({ event, context }) => {
     };
 
     context.VaultDataEntity.set(updatedVault);
-
   } catch (error) {
     console.error(`Error in VaultCreated handler: ${error}`);
     // Don't throw - let the indexer continue
   }
-}); 
+});
